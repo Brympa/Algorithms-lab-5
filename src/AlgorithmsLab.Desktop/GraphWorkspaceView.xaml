@@ -1,0 +1,185 @@
+<UserControl x:Class="AlgorithmsLab.Desktop.GraphWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AlgorithmsLab.Desktop">
+    <StackPanel>
+        <TextBlock x:Name="TitleText" Style="{StaticResource Title}" FontSize="28" LineHeight="34" />
+        <TextBlock x:Name="SubtitleText" Style="{StaticResource MutedText}" Margin="0,4,0,12" FontSize="13.5" />
+
+        <!-- Верхняя карточка параметров и файлов -->
+        <Border x:Name="InputsCard" Style="{StaticResource Surface}" Padding="15,12" Margin="0,0,0,12">
+            <StackPanel x:Name="InputsContainer">
+                <WrapPanel x:Name="TopParamsWrap" VerticalAlignment="Bottom">
+                    <StackPanel x:Name="MethodGroup" Width="220" Margin="0,0,12,8">
+                        <TextBlock Text="Алгоритм" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="MethodBox" SelectionChanged="MethodChanged" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="StartNodeGroup" Width="118" Margin="0,0,12,8">
+                        <TextBlock x:Name="StartNodeLabel" Text="Старт" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="StartNodeBox" SelectionChanged="EndpointChanged" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="TargetNodeGroup" Width="118" Margin="0,0,12,8" Visibility="Collapsed">
+                        <TextBlock x:Name="TargetNodeLabel" Text="Сток (T)" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="TargetNodeBox" SelectionChanged="EndpointChanged" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="DirectedGroup" VerticalAlignment="Bottom" Margin="0,0,14,15">
+                        <CheckBox x:Name="DirectedCheck" Content="Ориентированный" Click="DirectedToggled" />
+                    </StackPanel>
+
+                    <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,8">
+                        <TextBlock Text="Действия" Style="{StaticResource Label}" />
+                        <WrapPanel>
+                            <Button x:Name="RunButton" Content="Запустить" Style="{StaticResource Primary}" Click="StartAlgorithm" Margin="0,0,7,0" />
+                            <Button x:Name="SaveMstButton" Content="Сохранить остов" Click="SaveMstClick" Margin="0,0,7,0"
+                                    Visibility="Collapsed" IsEnabled="False"
+                                    ToolTip="Сохранить построенное минимальное остовное дерево в CSV или JSON" />
+                            <Button x:Name="PresetButton" Content="Пример" Click="LoadPresetClick" Margin="0,0,7,0" />
+                            <Button x:Name="AltPresetButton" Content="Из ТЗ (a–d)" Click="LoadAltPresetClick" Margin="0,0,7,0" Visibility="Collapsed" />
+                            <Button x:Name="RandomButton" Content="Случайный" Click="GenerateRandomClick" Margin="0,0,7,0" />
+                            <Button x:Name="LoadFileButton" Content="Открыть..." Click="OpenFileClick" Margin="0,0,7,0" />
+                            <Button x:Name="SaveFileButton" Content="Сохранить..." Click="SaveFileClick" />
+                        </WrapPanel>
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Основная рабочая область: Холст/Матрицы + Панель воспроизведения -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="SplitGapColumn" Width="15" />
+                <ColumnDefinition x:Name="PlaybackColumn" Width="292" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="ChartCard" Style="{StaticResource Surface}" VerticalAlignment="Top">
+                <StackPanel>
+                    <!-- Заголовок карточки и переключатель Холст / Матрицы -->
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <RadioButton x:Name="ViewCanvasRadio" Content="Холст" Style="{StaticResource ToolToggle}"
+                                         IsChecked="True" Checked="ViewModeChanged" />
+                            <RadioButton x:Name="ViewAdjRadio" Content="Смежность" Style="{StaticResource ToolToggle}"
+                                         Checked="ViewModeChanged" />
+                            <RadioButton x:Name="ViewIncRadio" Content="Инцидентность" Style="{StaticResource ToolToggle}"
+                                         Margin="0" Checked="ViewModeChanged" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="ChartTitle" Style="{StaticResource Heading}" FontSize="16.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="ComplexityText" FontFamily="Consolas" FontSize="11.5"
+                                       Foreground="{DynamicResource Accent}" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Панель инструментов визуального редактора (только в режиме Холст) -->
+                    <Border x:Name="EditorToolbar" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,0,0,10">
+                        <StackPanel>
+                            <WrapPanel VerticalAlignment="Center">
+                                <RadioButton x:Name="ToolSelect" Content="Курсор" Style="{StaticResource ToolToggle}"
+                                             IsChecked="True" Checked="ToolChanged"
+                                             ToolTip="Выбор и перетаскивание вершин. Двойной щелчок по пустому месту — новая вершина" />
+                                <RadioButton x:Name="ToolAddNode" Content="+ Узел" Style="{StaticResource ToolToggle}"
+                                             Checked="ToolChanged"
+                                             ToolTip="Нажмите на холст, чтобы добавить вершину" />
+                                <RadioButton x:Name="ToolAddEdge" Content="+ Ребро" Style="{StaticResource ToolToggle}"
+                                             Checked="ToolChanged"
+                                             ToolTip="Выберите начальную, затем конечную вершину" />
+                                <RadioButton x:Name="ToolDelete" Content="Удалить" Style="{StaticResource ToolToggle}"
+                                             Checked="ToolChanged"
+                                             ToolTip="Нажмите на вершину или ребро для удаления" />
+
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,6,0">
+                                    <TextBlock x:Name="NewWeightLabel" Text="Вес:" Style="{StaticResource MutedText}"
+                                               FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <TextBox x:Name="NewEdgeWeightBox" Text="5" Width="46" MinHeight="28" Padding="5,2"
+                                             FontFamily="Consolas" FontSize="12" TextChanged="NewEdgeWeightChanged"
+                                             ToolTip="Вес (или пропускная способность) для новых рёбер" />
+                                </StackPanel>
+
+                                <Button Content="Расставить" Style="{StaticResource CompactButton}" Click="AutoLayoutClick"
+                                        Margin="0,0,5,0" ToolTip="Автоматически расставить вершины графа" />
+                                <Button Content="Очистить" Style="{StaticResource CompactButton}" Click="ClearGraphClick"
+                                        ToolTip="Удалить все вершины и рёбра" />
+                            </WrapPanel>
+
+                            <!-- Контекстная строка редактирования выбранной вершины или ребра -->
+                            <Border x:Name="SelectionBar" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0"
+                                    Margin="0,8,0,0" Padding="0,7,0,0" Visibility="Collapsed">
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="SelectionTitle" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"
+                                               FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBox x:Name="SelectionValueBox" Width="86" MinHeight="28" Padding="6,2"
+                                             FontFamily="Consolas" FontSize="12.5" Margin="0,0,6,0"
+                                             KeyDown="SelectionValueKeyDown" />
+                                    <Button x:Name="ApplySelectionBtn" Content="Изменить" Style="{StaticResource CompactButton}"
+                                            Click="ApplySelectionClick" Margin="0,0,5,0" />
+                                    <Button x:Name="ReverseEdgeBtn" Content="Развернуть" Style="{StaticResource CompactButton}"
+                                            Click="ReverseEdgeClick" Margin="0,0,5,0" Visibility="Collapsed" />
+                                    <Button Content="Удалить" Style="{StaticResource CompactButton}"
+                                            Click="DeleteSelectedClick" />
+                                </WrapPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Контейнер холста и матриц -->
+                    <Grid x:Name="CanvasHost" Margin="0,0,0,9" Height="320">
+                        <Border x:Name="CanvasFrame" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Border}"
+                                BorderThickness="1" CornerRadius="8" />
+                        <local:GraphCanvas x:Name="Canvas" Margin="2" />
+                        <local:MatrixPanel x:Name="MatrixView" Margin="10" Visibility="Collapsed" />
+                    </Grid>
+
+                    <!-- Легенда цветов -->
+                    <WrapPanel x:Name="LegendPanel" Margin="0,0,0,10" />
+
+                    <!-- Панель структуры данных (Очередь / Стек / Путь / Таблица расстояний) + Ключевая метрика -->
+                    <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1" CornerRadius="8" Padding="11,8" Margin="0,0,0,10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock x:Name="MetricLabel" Style="{StaticResource MutedText}" FontSize="11.5"
+                                           VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock x:Name="MetricValue" FontFamily="Consolas" FontWeight="SemiBold" FontSize="14"
+                                           Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Text="—" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="AuxTitle" Style="{StaticResource MutedText}" FontSize="11" FontWeight="SemiBold"
+                                           Text="Состояние алгоритма" />
+                                <ItemsControl x:Name="AuxItems" Margin="0,4,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}"
+                                                    BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="0,0,5,3">
+                                                <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Текстовое пояснение текущего шага (фирменный AccentPanel из Lab 4) -->
+                    <Border Background="{DynamicResource AccentPanel}" CornerRadius="8" Padding="12,10">
+                        <StackPanel>
+                            <TextBlock x:Name="StageText" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock x:Name="ExplanationText" Margin="0,4,0,0" FontSize="13" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <local:PlaybackPanel x:Name="Playback" Grid.Column="2" VerticalAlignment="Top" />
+        </Grid>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,103 @@
+<Window x:Class="AlgorithmsLab.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AlgorithmsLab.Desktop"
+        Title="Лабораторная работа 5 · Алгоритмы на графах" Width="1240" Height="820" MinWidth="760" MinHeight="540"
+        WindowState="Normal" ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Page}"
+        Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="14"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        SizeChanged="WindowSizeChanged">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="228" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Компактная верхняя панель (ширина < 1020) -->
+        <Border x:Name="TopBar" Grid.Row="0" Grid.ColumnSpan="2" Visibility="Collapsed"
+                Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Border}"
+                BorderThickness="0,0,0,1" Padding="14,7">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Border Width="26" Height="26" CornerRadius="6" Background="{DynamicResource Accent}" VerticalAlignment="Center">
+                        <Canvas Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Line X1="3" Y1="3" X2="11" Y2="3" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.5" />
+                            <Line X1="3" Y1="3" X2="7" Y2="11" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.5" />
+                            <Line X1="11" Y1="3" X2="7" Y2="11" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.5" />
+                            <Ellipse Canvas.Left="1" Canvas.Top="1" Width="4" Height="4" Fill="{DynamicResource OnAccent}" />
+                            <Ellipse Canvas.Left="9" Canvas.Top="1" Width="4" Height="4" Fill="{DynamicResource OnAccent}" />
+                            <Ellipse Canvas.Left="5" Canvas.Top="9" Width="4" Height="4" Fill="{DynamicResource OnAccent}" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock Text="Графы" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+                <Button x:Name="TopThemeButton" DockPanel.Dock="Right" Click="ToggleTheme" MinHeight="30" Padding="9,4"
+                        AutomationProperties.Name="Переключить тему" VerticalAlignment="Center">
+                    <TextBlock x:Name="TopThemeIcon" FontFamily="Segoe MDL2 Assets" FontSize="13.5"
+                               VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <RadioButton x:Name="TopNav1" GroupName="TopNav" Tag="01" Content="Обходы" Style="{StaticResource CompactNav}" Checked="Navigate" />
+                    <RadioButton x:Name="TopNav2" GroupName="TopNav" Tag="02" Content="Поток" Style="{StaticResource CompactNav}" Checked="Navigate" />
+                    <RadioButton x:Name="TopNav3" GroupName="TopNav" Tag="03" Content="Остов" Style="{StaticResource CompactNav}" Checked="Navigate" />
+                    <RadioButton x:Name="TopNav4" GroupName="TopNav" Tag="04" Content="Путь" Style="{StaticResource CompactNav}" Checked="Navigate" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Боковая панель навигации (ширина >= 1020) -->
+        <Border x:Name="SidebarPanel" Grid.Row="1" Grid.Column="0"
+                Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="18,22,18,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,0">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource Accent}" VerticalAlignment="Center">
+                        <Canvas Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Line X1="4" Y1="4" X2="14" Y2="4" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.8" />
+                            <Line X1="4" Y1="4" X2="9" Y2="14" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.8" />
+                            <Line X1="14" Y1="4" X2="9" Y2="14" Stroke="{DynamicResource OnAccent}" StrokeThickness="1.8" />
+                            <Ellipse Canvas.Left="1.5" Canvas.Top="1.5" Width="5" Height="5" Fill="{DynamicResource OnAccent}" />
+                            <Ellipse Canvas.Left="11.5" Canvas.Top="1.5" Width="5" Height="5" Fill="{DynamicResource OnAccent}" />
+                            <Ellipse Canvas.Left="6.5" Canvas.Top="11.5" Width="5" Height="5" Fill="{DynamicResource OnAccent}" />
+                        </Canvas>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0">
+                        <TextBlock Text="Алгоритмы" FontWeight="SemiBold" FontSize="17" />
+                        <TextBlock Text="Лабораторная работа 5" Style="{StaticResource MutedText}" FontSize="11.5" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+                    <Button x:Name="ThemeButton" Click="ToggleTheme" AutomationProperties.Name="Переключить тему">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="ThemeIcon" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <TextBlock x:Name="ThemeLabel" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Margin="0,38,0,0">
+                    <TextBlock Text="Задания" Style="{StaticResource Label}" Margin="11,0,0,10" />
+                    <RadioButton x:Name="SideNav1" GroupName="SideNav" Tag="01" Content="Обход графа" Style="{StaticResource Nav}" Checked="Navigate" />
+                    <RadioButton x:Name="SideNav2" GroupName="SideNav" Tag="02" Content="Макс. поток" Style="{StaticResource Nav}" Checked="Navigate" />
+                    <RadioButton x:Name="SideNav3" GroupName="SideNav" Tag="03" Content="Мин. остов" Style="{StaticResource Nav}" Checked="Navigate" />
+                    <RadioButton x:Name="SideNav4" GroupName="SideNav" Tag="04" Content="Кратчайший путь" Style="{StaticResource Nav}" Checked="Navigate" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Контент вкладок -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1" x:Name="WorkspaceScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="WorkspaceContent" Margin="28,22,28,28" MaxWidth="1460">
+                <local:GraphWorkspaceView x:Name="TraversalView" />
+                <local:GraphWorkspaceView x:Name="MaxFlowView" Visibility="Collapsed" />
+                <local:GraphWorkspaceView x:Name="MstView" Visibility="Collapsed" />
+                <local:GraphWorkspaceView x:Name="ShortestPathView" Visibility="Collapsed" />
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
